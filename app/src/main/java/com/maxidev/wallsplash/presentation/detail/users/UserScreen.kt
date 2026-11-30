@@ -6,16 +6,17 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.CapturedAnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexDirection
-import androidx.compose.foundation.layout.FlexJustifyContent
-import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
@@ -46,9 +48,11 @@ import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,8 +85,13 @@ import com.maxidev.wallsplash.R
 import com.maxidev.wallsplash.domain.model.User
 import com.maxidev.wallsplash.domain.model.UserCollections
 import com.maxidev.wallsplash.domain.model.UserPhoto
+import com.maxidev.wallsplash.presentation.components.CustomNetworkErrorItem
+import com.maxidev.wallsplash.presentation.components.CustomNetworkLoadingItem
 import com.wajahatiqbal.blurhash.BlurHashPainter
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun UserScreen(
@@ -106,8 +115,13 @@ private fun LoadStateScreen(
     navigateToCollectionsDetail: (String) -> Unit
 ) {
     when {
-        uiState.isLoading -> {}
-        uiState.isError != null -> {}
+        uiState.isLoading -> { CustomNetworkLoadingItem() }
+        uiState.isError != null -> {
+            CustomNetworkErrorItem(
+                message = uiState.isError,
+                onRetry = {}
+            )
+        }
         else -> {
             ScreenContent(
                 user = uiState.user ?: return,
@@ -128,10 +142,25 @@ private fun ScreenContent(
     navigateToDetail: (String) -> Unit,
     navigateToCollectionsDetail: (String) -> Unit
 ) {
+    val scope = rememberCoroutineScope()
     val photos = photos.collectAsLazyPagingItems()
     val collections = collections.collectAsLazyPagingItems()
     val lazyState = rememberLazyStaggeredGridState()
     var selectedTabIndex by remember { mutableStateOf(Tabs.PHOTOS) }
+    var isRefreshing by remember { mutableStateOf(false) }
+    val showButton by remember {
+        derivedStateOf { lazyState.firstVisibleItemIndex > 5 }
+    }
+    val onRefresh: () -> Unit = {
+        isRefreshing = true
+
+        scope.launch {
+            delay(2.seconds)
+            photos.refresh()
+            collections.refresh()
+            isRefreshing = false
+        }
+    }
 
     LaunchedEffect(selectedTabIndex) {
         if (lazyState.firstVisibleItemIndex > 1) {
@@ -139,7 +168,24 @@ private fun ScreenContent(
         }
     }
 
-    Scaffold { innerPadding ->
+    Scaffold(
+        floatingActionButton = {
+            CapturedAnimatedVisibility(
+                visible = showButton,
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+            ) {
+                SmallFloatingActionButton(
+                    onClick = {
+                        scope.launch {
+                            lazyState.animateScrollToItem(0)
+                            onRefresh()
+                        }
+                    }
+                ) { Icon(painterResource(R.drawable.arrow_circle_up), "Go to top.") }
+            }
+        }
+    ) { innerPadding ->
         LazyVerticalStaggeredGrid(
             modifier = Modifier.fillMaxSize(),
             columns = StaggeredGridCells.Adaptive(160.dp),
@@ -203,6 +249,23 @@ private fun ScreenContent(
                                 model = it,
                                 navigateToCollectionsDetail = { navigateToCollectionsDetail(it.id) }
                             )
+                        }
+                    }
+                    if (collections.itemCount == 0) {
+                        item(span = StaggeredGridItemSpan.FullLine) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.empty_dashboard),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.outline,
+                                    modifier = Modifier.size(70.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -385,7 +448,7 @@ private data class SocialItem(
 private fun Context.openLink(
     webUrl: String,
     appPackage: String? = null,
-    appUrl: String = webUrl
+    appUrl: String
 ) {
     val actionView = Intent.ACTION_VIEW
 
@@ -416,20 +479,12 @@ private fun InterestItem(tags: List<String>) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(text = "Interest")
-            FlexBox(
-                modifier = Modifier.fillMaxWidth(),
-                config = {
-                    direction(FlexDirection.Row)
-                    wrap(FlexWrap.Wrap)
-                    justifyContent(FlexJustifyContent.Start)
-                    gap(8.dp)
-                }
-            ) {
-                tags.forEach { item ->
-                    Text(text = item)
-                }
-            }
+            Text(
+                text = "Interest",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(text = tags.joinToString(", "))
         }
     }
 }
@@ -450,6 +505,8 @@ private fun FeaturedPhotos(
     ) {
         Text(
             text = "Featured",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier
                 .align(Alignment.Start)
         )
@@ -569,7 +626,7 @@ private fun CollectionItem(
                 overflow = TextOverflow.Ellipsis,
                 color = colorWhite
             )
-            Text(text = model.totalPhotos, color = colorWhite)
+            Text(text = "Total photos: ${model.totalPhotos}", color = colorWhite)
         }
     }
 }
