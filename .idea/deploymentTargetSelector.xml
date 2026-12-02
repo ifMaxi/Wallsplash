@@ -40,10 +40,10 @@
       </SelectionState>
       <SelectionState runConfigName="androidTest">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-09-30T21:03:41.254769200Z">
+        <DropdownSelection timestamp="2026-10-29T20:17:27.508411500Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\maxi9\.android\avd\Pixel_10_Pro.avd" />
+              <DeviceId pluginId="Wireless" identifier="serviceName=adb-ZY22HJMH9M-n4pmnU" />
             </handle>
           </Target>
         </DropdownSelection>
