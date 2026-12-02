@@ -7,7 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexWrap
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
@@ -18,7 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
@@ -35,7 +37,6 @@ import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -43,6 +44,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarScrollBehavior
 import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Tab
@@ -50,8 +52,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -80,6 +83,7 @@ import com.maxidev.wallsplash.R
 import com.maxidev.wallsplash.domain.model.History
 import com.maxidev.wallsplash.domain.model.SearchCollections
 import com.maxidev.wallsplash.domain.model.SearchPhoto
+import com.maxidev.wallsplash.utils.capitalize
 import com.maxidev.wallsplash.utils.handlePagingLoadState
 import com.wajahatiqbal.blurhash.BlurHashPainter
 import kotlinx.coroutines.launch
@@ -122,13 +126,14 @@ private fun ScreenContent(
     val searchPhotos = uiState.searchPhotos.collectAsLazyPagingItems()
     val searchCollections = uiState.searchCollections.collectAsLazyPagingItems()
     val scrollBehavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    val tabTitles = listOf("Photos", "Collections")
+    var selectedTabIndex by rememberSaveable { mutableStateOf(Tabs.PHOTOS) }
+    val lazyState = rememberLazyStaggeredGridState()
 
-    // Separate states for the LazyList to avoid sharing state when switching tabs.
-    val photosLazyState = rememberLazyStaggeredGridState()
-    val collectionLazyState = rememberLazyStaggeredGridState()
-    val currentState = if (selectedTabIndex == 0) photosLazyState else collectionLazyState
+    LaunchedEffect(selectedTabIndex) {
+        if (lazyState.firstVisibleItemIndex > 1) {
+            lazyState.scrollToItem(0)
+        }
+    }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -147,12 +152,12 @@ private fun ScreenContent(
                     onDelete = onDelete,
                     onClearAll = onClearAll
                 )
-                PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
-                    tabTitles.forEachIndexed { index, title ->
+                PrimaryTabRow(selectedTabIndex = selectedTabIndex.ordinal) {
+                    Tabs.entries.forEach { tab ->
                         Tab(
-                            selected = selectedTabIndex == index,
-                            onClick = { selectedTabIndex = index },
-                            text = { Text(text = title) }
+                            selected = tab == selectedTabIndex,
+                            text = { Text(text = tab.name.capitalize()) },
+                            onClick = { selectedTabIndex = tab }
                         )
                     }
                 }
@@ -165,20 +170,18 @@ private fun ScreenContent(
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
             columns = StaggeredGridCells.Adaptive(160.dp),
-            state = currentState
+            state = lazyState
         ) {
             when (selectedTabIndex) {
-                0 -> {
+                Tabs.PHOTOS -> {
                     items(
                         count = searchPhotos.itemCount,
                         key = searchPhotos.itemKey { key -> key.photoId }
                     ) { index ->
-                        val pagingContent = searchPhotos[index]
-
-                        if (pagingContent != null) {
+                        searchPhotos[index]?.let {
                             ImageItem(
-                                model = pagingContent,
-                                navigateToDetail = { navigateToDetail(pagingContent.id) }
+                                model = it,
+                                navigateToDetail = { navigateToDetail(it.id) }
                             )
                         }
                     }
@@ -188,22 +191,15 @@ private fun ScreenContent(
                         onRetry = { searchPhotos.retry() }
                     )
                 }
-
-                1 -> {
+                Tabs.COLLECTIONS -> {
                     items(
                         count = searchCollections.itemCount,
                         key = searchCollections.itemKey { key -> key.collectionId }
                     ) { index ->
-                        val pagingContent = searchCollections[index]
-
-                        if (pagingContent != null) {
+                        searchCollections[index]?.let {
                             CollectionItem(
-                                model = pagingContent,
-                                navigateToCollectionsDetail = {
-                                    navigateToCollections(
-                                        pagingContent.id
-                                    )
-                                }
+                                model = it,
+                                navigateToCollectionsDetail = { navigateToCollections(it.id) }
                             )
                         }
                     }
@@ -216,6 +212,10 @@ private fun ScreenContent(
             }
         }
     }
+}
+
+private enum class Tabs {
+    PHOTOS, COLLECTIONS
 }
 
 @Composable
@@ -322,8 +322,7 @@ private fun SearchBarItem(
     onClearAll: () -> Unit
 ) {
     val shape = RoundedCornerShape(20.dp)
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    val tabTitles = listOf("Recent searches", "Suggestions")
+    var selectedTabIndex by rememberSaveable { mutableStateOf(SearchTabs.RECENT) }
     val scope = rememberCoroutineScope()
     val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
     val textField = textFieldState.text.toString()
@@ -367,58 +366,57 @@ private fun SearchBarItem(
     ) {
         PrimaryTabRow(
             containerColor = Color.Transparent,
-            selectedTabIndex = selectedTabIndex
+            selectedTabIndex = selectedTabIndex.ordinal
         ) {
-            tabTitles.forEachIndexed { index, title ->
+            SearchTabs.entries.forEach { index ->
                 Tab(
                     selected = selectedTabIndex == index,
                     onClick = { selectedTabIndex = index },
-                    text = { Text(text = title) }
+                    text = { Text(text = index.name.capitalize()) }
                 )
             }
         }
 
         when (selectedTabIndex) {
-            0 -> {
-                if (historyList.isEmpty()) {
-                    Text(
-                        text = "No recent searches",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                            .align(Alignment.CenterHorizontally)
-                    )
-                } else {
-                    LazyColumn {
-                        item {
-                            DeleteAllItem(onClearAll = onClearAll)
-                        }
-                        items(items = historyList, key = { it }) { item ->
-                            ListItem(
-                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                leadingContent = {
-                                    Icon(painterResource(R.drawable.history), "History")
-                                },
-                                trailingContent = {
-                                    IconButton(onClick = { onDelete(item) }) {
-                                        Icon(
-                                            painterResource(R.drawable.close),
-                                            contentDescription = "Delete"
-                                        )
-                                    }
-                                },
-                                content = { Text(text = item) },
-                                onClick = {
-                                    textFieldState.setTextAndPlaceCursorAtEnd(item)
-                                    onSearch(item)
-                                    scope.launch { searchBarState.animateToCollapsed() }
+            SearchTabs.RECENT -> {
+                LazyColumn(contentPadding = PaddingValues(16.dp)) {
+                    item {
+                        DeleteAllItem(onClearAll = onClearAll)
+                    }
+                    itemsIndexed(
+                        items = historyList,
+                        key = { _, item -> item }
+                    ) { index, item ->
+                        SegmentedListItem(
+                            shapes = ListItemDefaults.segmentedShapes(
+                                index = index, count = historyList.count()
+                            ),
+                            elevation = ListItemDefaults.elevation(4.dp),
+                            colors = ListItemDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            ),
+                            leadingContent = {
+                                Icon(painterResource(R.drawable.history), "History")
+                            },
+                            trailingContent = {
+                                IconButton(onClick = { onDelete(item) }) {
+                                    Icon(
+                                        painterResource(R.drawable.close),
+                                        contentDescription = "Delete"
+                                    )
                                 }
-                            )
-                        }
+                            },
+                            content = { Text(text = item) },
+                            onClick = {
+                                textFieldState.setTextAndPlaceCursorAtEnd(item)
+                                onSearch(item)
+                                scope.launch { searchBarState.animateToCollapsed() }
+                            }
+                        )
                     }
                 }
             }
-            1 -> {
+            SearchTabs.SUGGESTIONS -> {
                 SuggestionsScreen(
                     onSelectedSuggestion = {
                         textFieldState.setTextAndPlaceCursorAtEnd(it)
@@ -430,6 +428,10 @@ private fun SearchBarItem(
             }
         }
     }
+}
+
+private enum class SearchTabs {
+    RECENT, SUGGESTIONS
 }
 
 @Composable
@@ -495,13 +497,14 @@ private fun SuggestionItems(
     categories: List<String>,
     onSelectedSuggestion: (String) -> Unit
 ) {
-    FlowRow(
+    FlexBox(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically
+        config = {
+            wrap(FlexWrap.Wrap)
+            gap(8.dp)
+        }
     ) {
         categories.forEach { item ->
             SuggestionChip(
