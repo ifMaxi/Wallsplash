@@ -140,7 +140,10 @@ private fun NavigationGraph() {
                             creationCallback = { factory -> factory.create(it.id) }
                         )
 
-                    PhotoDetailScreen(viewModel = viewModel)
+                    PhotoDetailScreen(
+                        viewModel = viewModel,
+                        navigateToUser = { id -> navBackStack.add(UserDetail(id)) }
+                    )
                 }
                 entry<DetailCollection> {
                     val viewModel =
