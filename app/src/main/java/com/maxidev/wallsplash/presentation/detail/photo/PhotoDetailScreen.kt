@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -22,7 +21,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ElevatedSuggestionChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
@@ -32,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleFloatingActionButton
@@ -101,19 +98,24 @@ import com.wajahatiqbal.blurhash.BlurHashPainter
 import kotlinx.coroutines.launch
 
 @Composable
-fun PhotoDetailScreen(viewModel: PhotoDetailViewModel) {
+fun PhotoDetailScreen(
+    viewModel: PhotoDetailViewModel,
+    navigateToUser: (String) -> Unit
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     ScreenContent(
         uiState = state,
-        onRetry = viewModel::retryIfNotLoaded
+        onRetry = viewModel::retryIfNotLoaded,
+        navigateToUser = navigateToUser
     )
 }
 
 @Composable
 private fun ScreenContent(
     uiState: PhotoDetailUiScreen,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    navigateToUser: (String) -> Unit
 ) {
     when {
         uiState.isLoading -> { CustomNetworkLoadingItem() }
@@ -121,13 +123,19 @@ private fun ScreenContent(
             CustomNetworkErrorItem(message = uiState.isError, onRetry = onRetry)
         }
         else -> {
-            DetailContent(model = uiState.detail ?: return)
+            DetailContent(
+                model = uiState.detail ?: return,
+                navigateToUser = navigateToUser
+            )
         }
     }
 }
 
 @Composable
-private fun DetailContent(model: PhotoDetail) {
+private fun DetailContent(
+    model: PhotoDetail,
+    navigateToUser: (String) -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lazyState = rememberLazyListState()
@@ -293,7 +301,8 @@ private fun DetailContent(model: PhotoDetail) {
                     profileImage = model.userProfileImage,
                     name = model.name,
                     userName = model.username,
-                    color = model.color
+                    color = model.color,
+                    navigateToUser = { navigateToUser(model.username) }
                 )
             }
             item {
@@ -312,10 +321,7 @@ private fun DetailContent(model: PhotoDetail) {
                 )
             }
             item {
-                TagListItem(
-                    tags = model.tags,
-                    onClick = {}
-                )
+                TagListItem(tags = model.tags)
             }
         }
 
@@ -437,7 +443,8 @@ private fun UserInfoItem(
     profileImage: String,
     name: String,
     userName: String,
-    color: String
+    color: String,
+    navigateToUser: () -> Unit
 ) {
     val placeholderColor = ColorPainter(
         color = if (color.isEmpty()) Color.DarkGray else Color(color.toColorInt())
@@ -468,6 +475,7 @@ private fun UserInfoItem(
                     )
                 )
                 .clip(CircleShape)
+                .clickable(onClick = navigateToUser)
         )
         Column(
             modifier = Modifier.padding(16.dp),
@@ -510,17 +518,19 @@ private fun LocationInfoItem(
 
 @Composable
 private fun DescriptionItem(str: String) {
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "\"${str}\"",
-            fontStyle = FontStyle.Italic,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .padding(16.dp)
-        )
+    if (str.isNotBlank() || str.isNotEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "\"${str}\"",
+                fontStyle = FontStyle.Italic,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(16.dp)
+            )
+        }
     }
 }
 
@@ -581,10 +591,7 @@ private data class CameraInfo(
 )
 
 @Composable
-private fun TagListItem(
-    tags: List<String>,
-    onClick: () -> Unit
-) {
+private fun TagListItem(tags: List<String>) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -592,22 +599,11 @@ private fun TagListItem(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         HeaderTitleItem(title = "Tags")
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            tags.forEach { item ->
-                ElevatedSuggestionChip(
-                    onClick = onClick,
-                    label = { Text(text = item) },
-                    shape = RoundedCornerShape(20.dp),
-                    elevation = SuggestionChipDefaults.elevatedSuggestionChipElevation(4.dp),
-                    colors = SuggestionChipDefaults.suggestionChipColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                )
-            }
-        }
+        Text(
+            text = tags.joinToString(", "),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Light
+        )
     }
 }
 
@@ -633,7 +629,8 @@ private fun UserInfoPreview() {
         color = "#a6c0c0",
         profileImage = "",
         name = "Lorem Impsum",
-        userName = "loremImpsum"
+        userName = "loremImpsum",
+        navigateToUser = {}
     )
 }
 
@@ -648,10 +645,7 @@ private fun DescriptionPreview() {
 private fun TagListPreview() {
     val tags = ('a'..'z').map { it.toString() }
 
-    TagListItem(
-        tags = tags,
-        onClick = {}
-    )
+    TagListItem(tags = tags)
 }
 @Preview(showBackground = true)
 @Composable
