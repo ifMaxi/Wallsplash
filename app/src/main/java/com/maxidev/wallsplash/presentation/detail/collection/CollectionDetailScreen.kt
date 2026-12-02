@@ -79,24 +79,21 @@ fun CollectionDetailScreen(
 
     LoadContent(
         uiState = state,
-        navigateToDetail = navigateToDetail
+        navigateToDetail = navigateToDetail,
+        onRetry = viewModel::retryIfNotLoaded
     )
 }
 
 @Composable
 private fun LoadContent(
     uiState: CollectionUiState,
-    navigateToDetail: (String) -> Unit
+    navigateToDetail: (String) -> Unit,
+    onRetry: () -> Unit
 ) {
     when {
-        uiState.isLoading -> {
-            CustomNetworkLoadingItem()
-        }
+        uiState.isLoading -> { CustomNetworkLoadingItem() }
         uiState.isError != null -> {
-            CustomNetworkErrorItem(
-                message = uiState.isError,
-                onRetry = {}
-            )
+            CustomNetworkErrorItem(message = uiState.isError, onRetry = onRetry)
         }
         else -> {
             ScreenContent(

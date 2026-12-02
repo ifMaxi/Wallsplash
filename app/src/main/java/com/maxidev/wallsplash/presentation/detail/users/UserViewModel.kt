@@ -8,7 +8,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -33,21 +32,17 @@ class UserViewModel @AssistedInject constructor(
     init {
         viewModelScope.launch {
             try {
-                val userDeferred = async { repository.fetchUser(navKey) }
-                val userPhotosDeferred = async {
-                    repository.fetchUserPhotos(id = navKey)
-                        .cachedIn(viewModelScope)
-                }
-                val userCollectionsDeferred = async {
-                    repository.fetchUserCollections(id = navKey)
-                        .cachedIn(viewModelScope)
-                }
+                val userDeferred = repository.fetchUser(navKey)
+                val userPhotosDeferred = repository.fetchUserPhotos(id = navKey)
+                    .cachedIn(viewModelScope)
+                val userCollectionsDeferred = repository.fetchUserCollections(id = navKey)
+                    .cachedIn(viewModelScope)
 
                 _uiState.update { state ->
                     state.copy(
-                        user = userDeferred.await(),
-                        userPhotos = userPhotosDeferred.await(),
-                        userCollections = userCollectionsDeferred.await(),
+                        user = userDeferred,
+                        userPhotos = userPhotosDeferred,
+                        userCollections = userCollectionsDeferred,
                         isLoading = false
                     )
                 }

@@ -1,6 +1,6 @@
 package com.maxidev.wallsplash.presentation.collections
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -105,7 +105,7 @@ private fun ScreenContent(
 
     Scaffold(
         floatingActionButton = {
-            AnimatedVisibility(
+            CapturedAnimatedVisibility(
                 visible = showButton,
                 enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
                 exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()

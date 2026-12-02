@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,7 +32,9 @@ fun CustomNetworkErrorItem(
     onRetry: () -> Unit
 ) {
     Column(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -42,13 +45,14 @@ fun CustomNetworkErrorItem(
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.outline),
             modifier = Modifier
                 .padding(16.dp)
-                .size(140.dp)
+                .size(100.dp)
         )
         Spacer(modifier = Modifier.padding(16.dp))
         Text(
             text = message,
             fontSize = 18.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.weight(1f))
         ElevatedButton(
@@ -58,7 +62,7 @@ fun CustomNetworkErrorItem(
         ) {
             Text(text = "Retry")
         }
-        Spacer(modifier = Modifier.padding(16.dp))
+        Spacer(modifier = Modifier.weight(1f))
     }
 }
 
@@ -69,7 +73,9 @@ fun CustomNetworkErrorForPagingItem(
     onRetry: () -> Unit
 ) {
     Column(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -80,13 +86,14 @@ fun CustomNetworkErrorForPagingItem(
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.outline),
             modifier = Modifier
                 .padding(16.dp)
-                .size(140.dp)
+                .size(100.dp)
         )
         Spacer(modifier = Modifier.padding(16.dp))
         Text(
             text = message,
             fontSize = 18.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.weight(1f))
         ElevatedButton(
@@ -96,26 +103,19 @@ fun CustomNetworkErrorForPagingItem(
         ) {
             Text(text = "Retry")
         }
-        Spacer(modifier = Modifier.padding(16.dp))
+        Spacer(modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
 fun CustomNetworkLoadingItem() {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Image(
-            painter = painterResource(R.drawable.cycle),
-            contentDescription = "Loading",
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.outline),
-            modifier = Modifier
-                .padding(16.dp)
-                .size(140.dp)
-        )
-        Spacer(modifier = Modifier.padding(16.dp))
         LinearProgressIndicator()
     }
 }

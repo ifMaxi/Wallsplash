@@ -3,8 +3,6 @@ package com.maxidev.wallsplash.presentation.detail.photo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maxidev.wallsplash.data.repository.DetailRepositoryImpl
-import com.maxidev.wallsplash.domain.model.PhotoDetail
-import com.maxidev.wallsplash.utils.NetworkResourceUtil
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -27,8 +25,7 @@ class PhotoDetailViewModel @AssistedInject constructor(
         fun create(navKey: String) : PhotoDetailViewModel
     }
 
-    private val _uiState: MutableStateFlow<NetworkResourceUtil<PhotoDetail>> =
-        MutableStateFlow(NetworkResourceUtil.Loading())
+    private val _uiState = MutableStateFlow(PhotoDetailUiScreen())
     val uiState = _uiState.asStateFlow()
 
     init {
@@ -37,22 +34,26 @@ class PhotoDetailViewModel @AssistedInject constructor(
 
     private fun resourceLoading(photoId: String) {
         viewModelScope.launch {
-            _uiState.value = NetworkResourceUtil.Loading()
-            _uiState.update { state ->
-                try {
-                    NetworkResourceUtil.Success(repository.fetchPhotoDetails(photoId))
-                } catch (e: IOException) {
-                    NetworkResourceUtil.Error(message = e.message.toString())
-                } catch (e: HttpException) {
-                    NetworkResourceUtil.Error(message = e.message.toString())
+            try {
+                _uiState.update { state ->
+                    state.copy(
+                        detail = repository.fetchPhotoDetails(photoId),
+                        isLoading = false
+                    )
+                }
+            } catch (e: HttpException) {
+                _uiState.update { state ->
+                    state.copy(isLoading = false, isError = e.message())
+                }
+            } catch (e: IOException) {
+                _uiState.update { state ->
+                    state.copy(isLoading = false, isError = e.message)
                 }
             }
         }
     }
 
-//    fun retryIfNotLoaded() {
-//        viewModelScope.launch {
-//            resourceLoading(photoId = navKey)
-//        }
-//    }
+    fun retryIfNotLoaded() {
+        resourceLoading(navKey)
+    }
 }

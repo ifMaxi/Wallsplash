@@ -91,9 +91,10 @@ import coil3.compose.AsyncImage
 import com.maxidev.wallsplash.R
 import com.maxidev.wallsplash.broadcast.download.AndroidDownloader
 import com.maxidev.wallsplash.domain.model.PhotoDetail
+import com.maxidev.wallsplash.presentation.components.CustomNetworkErrorItem
+import com.maxidev.wallsplash.presentation.components.CustomNetworkLoadingItem
 import com.maxidev.wallsplash.presentation.components.HeaderTitleItem
 import com.maxidev.wallsplash.presentation.zoom.ImageZoomScreen
-import com.maxidev.wallsplash.utils.NetworkResourceUtil
 import com.maxidev.wallsplash.wallpaper.WallpaperHelper
 import com.maxidev.wallsplash.wallpaper.WallpaperTarget
 import com.wajahatiqbal.blurhash.BlurHashPainter
@@ -105,18 +106,24 @@ fun PhotoDetailScreen(viewModel: PhotoDetailViewModel) {
 
     ScreenContent(
         uiState = state,
-        onRetry = {}
+        onRetry = viewModel::retryIfNotLoaded
     )
 }
 
 @Composable
 private fun ScreenContent(
-    uiState: NetworkResourceUtil<PhotoDetail>,
+    uiState: PhotoDetailUiScreen,
     onRetry: () -> Unit
 ) {
-    val details = uiState.data
-
-    DetailContent(model = details ?: return)
+    when {
+        uiState.isLoading -> { CustomNetworkLoadingItem() }
+        uiState.isError != null -> {
+            CustomNetworkErrorItem(message = uiState.isError, onRetry = onRetry)
+        }
+        else -> {
+            DetailContent(model = uiState.detail ?: return)
+        }
+    }
 }
 
 @Composable

@@ -8,7 +8,6 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -31,18 +30,20 @@ class CollectionDetailViewModel @AssistedInject constructor(
     val uiState = _uiState.asStateFlow()
 
     init {
+        loadContent(navKey)
+    }
+
+    private fun loadContent(key: String) {
         viewModelScope.launch {
             try {
-                val dataDeferred = async { repository.fetchCollectionData(navKey) }
-                val photosDeferred = async {
-                    repository.fetchCollectionPhotos(navKey)
-                        .cachedIn(viewModelScope)
-                }
+                val dataDeferred = repository.fetchCollectionData(key)
+                val photosDeferred = repository.fetchCollectionPhotos(key)
+                    .cachedIn(viewModelScope)
 
                 _uiState.update { state ->
                     state.copy(
-                        collectionData = dataDeferred.await(),
-                        collectionPhoto = photosDeferred.await(),
+                        collectionData = dataDeferred,
+                        collectionPhoto = photosDeferred,
                         isLoading = false
                     )
                 }
@@ -56,5 +57,9 @@ class CollectionDetailViewModel @AssistedInject constructor(
                 }
             }
         }
+    }
+
+    fun retryIfNotLoaded() {
+        loadContent(navKey)
     }
 }
