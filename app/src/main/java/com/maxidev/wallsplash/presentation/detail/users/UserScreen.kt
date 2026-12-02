@@ -88,6 +88,7 @@ import com.maxidev.wallsplash.domain.model.UserCollections
 import com.maxidev.wallsplash.domain.model.UserPhoto
 import com.maxidev.wallsplash.presentation.components.CustomNetworkErrorItem
 import com.maxidev.wallsplash.presentation.components.CustomNetworkLoadingItem
+import com.maxidev.wallsplash.utils.capitalize
 import com.wajahatiqbal.blurhash.BlurHashPainter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -219,7 +220,7 @@ private fun ScreenContent(
                     Tabs.entries.forEach { tab ->
                         Tab(
                             selected = tab == selectedTabIndex,
-                            text = { Text(text = tab.name) },
+                            text = { Text(text = tab.name.capitalize()) },
                             onClick = { selectedTabIndex = tab }
                         )
                     }
