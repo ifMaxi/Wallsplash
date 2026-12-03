@@ -14,8 +14,8 @@ lifecycleRuntimeKtx = "2.11.1"
 lifecycleViewmodelNav3 = "2.11.1"
 kotlinxCoroutinesTest = "1.11.0"
 activityCompose = "1.13.0"
-composeBom = "2026.11.01"
-hiltAndroid = "2.60.1"
+composeBom = "2026.12.00"
+hiltAndroid = "2.61"
 hiltNavigationCompose = "1.4.0"
 kotlinxSerializationJson = "1.13.0"
 loggingInterceptor = "5.5.1"
@@ -27,12 +27,12 @@ okhttp = "5.5.1"
 pagingCompose = "3.5.3"
 retrofit = "3.0.0"
 retrofit2KotlinxSerializationConverter = "1.0.0"
-dagger-Hilt = "2.60.1"
+dagger-Hilt = "2.61"
 roomCompiler = "2.8.5"
-serialization = "2.4.21"
+serialization = "2.5.0"
 lifecycleRuntimeCompose = "2.11.1"
-mockk = "1.14.12"
-uiTextGoogleFonts = "1.13.0"
+mockk = "1.14.13"
+uiTextGoogleFonts = "1.13.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -60,7 +60,7 @@ androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
-androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest", version = "1.13.0" }
+androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest", version = "1.13.1" }
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
