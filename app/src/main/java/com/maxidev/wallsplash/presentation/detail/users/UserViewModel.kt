@@ -30,6 +30,10 @@ class UserViewModel @AssistedInject constructor(
     val uiState = _uiState.asStateFlow()
 
     init {
+        loadResources()
+    }
+
+    private fun loadResources() {
         viewModelScope.launch {
             try {
                 val userDeferred = repository.fetchUser(navKey)
@@ -56,5 +60,9 @@ class UserViewModel @AssistedInject constructor(
                 }
             }
         }
+    }
+
+    fun retryIfNotLoaded() {
+        loadResources()
     }
 }

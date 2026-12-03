@@ -379,7 +379,10 @@ private fun SearchBarItem(
 
         when (selectedTabIndex) {
             SearchTabs.RECENT -> {
-                LazyColumn(contentPadding = PaddingValues(16.dp)) {
+                LazyColumn(
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     item {
                         DeleteAllItem(onClearAll = onClearAll)
                     }

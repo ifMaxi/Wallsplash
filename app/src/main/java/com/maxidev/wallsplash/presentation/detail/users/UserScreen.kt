@@ -106,7 +106,8 @@ fun UserScreen(
     LoadStateScreen(
         uiState = state,
         navigateToDetail = navigateToDetail,
-        navigateToCollectionsDetail = navigateToCollectionsDetail
+        navigateToCollectionsDetail = navigateToCollectionsDetail,
+        onRetry = viewModel::retryIfNotLoaded
     )
 }
 
@@ -114,15 +115,13 @@ fun UserScreen(
 private fun LoadStateScreen(
     uiState: UserUiState,
     navigateToDetail: (String) -> Unit,
-    navigateToCollectionsDetail: (String) -> Unit
+    navigateToCollectionsDetail: (String) -> Unit,
+    onRetry: () -> Unit
 ) {
     when {
         uiState.isLoading -> { CustomNetworkLoadingItem() }
         uiState.isError != null -> {
-            CustomNetworkErrorItem(
-                message = uiState.isError,
-                onRetry = {}
-            )
+            CustomNetworkErrorItem(message = uiState.isError, onRetry = onRetry)
         }
         else -> {
             ScreenContent(
