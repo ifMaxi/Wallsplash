@@ -3,30 +3,23 @@
 # Wallsplash
 [![](https://img.shields.io/badge/android-000000.svg?style=for-the-badge&logo=android)](https://)
 
-The goal of this project is to put my application development skills to the test while gaining new experience within the Android ecosystem.
-This project features a simple yet fully functional application built with Kotlin and Jetpack Compose. 
+An Android app built with Kotlin and Jetpack Compose that uses the [Unsplash](https://unsplash.com/developers) API.
 
-It allows users to search for images and set them as wallpapers using the powerful ***[Unsplash](https://unsplash.com/developers)*** API, following recommended modern development practices.
+It's a simple project that displays images and their information, along with a search feature, and lets you download and share photos and set them as your wallpaper.
+
+The app was built following recommended development practices.
+
+> [!IMPORTANT]
+> An API key is required to use the app. You can get one on the ***[Unsplash](https://unsplash.com/developers)*** developer page. Once you have it, add it to the `local.properties` file under the name `apiKey`.
 
 ## Features
 
-Despite the API limitations, the app offers a variety of features:
-
-- A clean and intuitive search for images and collections
-
-- Offline mode support
-
-- Ability to save selected images as favorites in a local database
-
-- Option to download any selected image
-
-- Ability to set any image as the device wallpaper
-
-- Notifications
-
-
-> [!NOTE]
-> You need an API key to use the app; you can get it from the ***[Unsplash](https://unsplash.com/developers)*** website. Once you have it, you need to place it in your **"local.properties"** file under the name **"apiKey"**. Build and launch the app.
+- Search and download photos using DownloadManager.
+- Set images as your device's wallpaper.
+- Enable and disable basic notifications, such as download complete or wallpaper set.
+- A search bar with suggestions.
+- Switch between light/dark themes or a dynamic theme.
+- Share images or links using Intents.
 
 ## Tech Stack
 
@@ -34,18 +27,17 @@ Despite the API limitations, the app offers a variety of features:
 - Jetpack Compose
 - Material 3
 - ***Jetpack libraries***
-  - DataStore for persistent storage
-  - Splash Screen API for a smooth launch experience
-  - Navigation for managing in-app routes
-  - Paging 3 for efficient data loading
-  - Room Database for local data persistence
-- Hilt for dependency injection
-- Coil for image loading
-- BlurHash for fast image previews
-- Kotlin Serialization for structured data handling
-- Kotlin Coroutines for asynchronous operations
-- OkHttp/Retrofit for network communication
-
+  - DataStore
+  - Splash Screen API
+  - Navigation 3
+  - Paging 3
+  - Room Database
+- Hilt
+- Coil
+- BlurHash
+- Kotlin Serialization
+- Kotlin Coroutines
+- OkHttp/Retrofit
 
 ## Architecture
 
@@ -55,9 +47,15 @@ This project uses the **MVVM (Model-View-ViewModel)** architectural pattern, a w
 
 The architecture is divided into three main components:
 
+### 1. Model## MVVM (Model-View-ViewModel)
+
+This project uses the MVVM (Model-View-ViewModel) architectural pattern, a structure widely adopted in modern Android development. MVVM encourages separation of concerns, improves scalability, makes testing easier, and promotes a more maintainable codebase.
+
+The architecture is divided into three main components:
+
 ### 1. Model
 
-The **Model** represents the data layer and business logic. Its responsibilities include:
+The Model represents the data layer and the business logic. Its responsibilities include:
 
 - Fetching, storing, and processing data.
 - Interacting with external data sources, such as local databases (e.g., Room) or web services (REST APIs).
@@ -68,26 +66,26 @@ The **Model** represents the data layer and business logic. Its responsibilities
 
 ### 2. View
 
-The **View**, implemented using Jetpack Compose, is responsible for rendering the user interface. Key characteristics:
+The View, implemented with Jetpack Compose, is responsible for rendering the user interface. Key characteristics:
 
-- Built using ***composable functions*** that define the UI declaratively.
-- Reactively updates when the underlying observed data changes.
-- Does not include business logic or directly access the data layer.
+- It is built with composable functions that define the UI declaratively.
+- It updates reactively when the underlying observed data changes.
+- It contains no business logic and does not access the data layer directly.
 
 ### 3. ViewModel
 
-The **ViewModel** serves as a bridge between the Model and the View. Its primary role is to:
+The ViewModel acts as a bridge between the Model and the View. Its main role is to:
 
-- Expose UI-ready data using `StateFlow`, `LiveData`, or other observable mechanisms.
+- Expose UI-ready data through StateFlow, LiveData, or other observable mechanisms.
 - Handle user interactions and UI events.
-- **Be lifecycle-aware**, allowing it to survive configuration changes such as screen rotations.
+- Be lifecycle-aware, which allows it to survive configuration changes such as screen rotations.
 
-### Benefits of MVVM
+## Benefits of MVVM
 
-- **Clear separation of responsibilities**: improves code readability, maintainability, and scalability.
-- **Reactive, decoupled UI**: the View observes data without knowing its source.
-- **Improved testability**: ViewModels and Models can be tested independently.
-- **Composable-friendly**: aligns naturally with Jetpack Compose’s declarative and reactive approach.
+- **Clear separation of concerns:** improves readability, maintainability, and scalability of the code.
+- **Reactive, decoupled UI:** the View observes data without knowing where it comes from.
+- **Easier testing:** ViewModels and Models can be tested independently.
+- **Compose-friendly:** it aligns naturally with the declarative, reactive approach of Jetpack Compose.
 
 ![Mvvm arch](https://github.com/user-attachments/assets/011add8b-cd32-4ae7-b78e-60a2ca578a59)
 
