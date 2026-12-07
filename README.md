@@ -47,12 +47,6 @@ This project uses the **MVVM (Model-View-ViewModel)** architectural pattern, a w
 
 The architecture is divided into three main components:
 
-### 1. Model## MVVM (Model-View-ViewModel)
-
-This project uses the MVVM (Model-View-ViewModel) architectural pattern, a structure widely adopted in modern Android development. MVVM encourages separation of concerns, improves scalability, makes testing easier, and promotes a more maintainable codebase.
-
-The architecture is divided into three main components:
-
 ### 1. Model
 
 The Model represents the data layer and the business logic. Its responsibilities include:
