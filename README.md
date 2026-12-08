@@ -94,4 +94,4 @@ The ViewModel acts as a bridge between the Model and the View. Its main role is 
 
 ## Video demo
 
-<video src="https://github.com/user-attachments/assets/97411c73-d12a-43ae-829a-e6e908d6f3ee" width="300" />
+<video src="https://github.com/user-attachments/assets/81a3c4f2-cf8d-41f9-88a0-6e54572af794" width="300" />
