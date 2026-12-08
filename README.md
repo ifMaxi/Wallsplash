@@ -9,6 +9,9 @@ It's a simple project that displays images and their information, along with a s
 
 The app was built following recommended development practices.
 
+> [!NOTE]
+> To use the app, you need Android version 12 or higher.
+
 > [!IMPORTANT]
 > An API key is required to use the app. You can get one on the ***[Unsplash](https://unsplash.com/developers)*** developer page. Once you have it, add it to the `local.properties` file under the name `apiKey`.
 
